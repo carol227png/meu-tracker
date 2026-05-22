@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Tracker de Treino</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --background: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+        }
+
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        .workout-item {
+            background: var(--card);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--primary);
+        }
+
+        .workout-info p {
+            margin: 4px 0;
+        }
+
+        .delete-btn {
+            background-color: #ef4444;
+            color: white;
+            width: auto;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+        
+        .delete-btn:hover {
+            background-color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🏋️‍♂️ Tracker de Treino</h1>
+        
+        <!-- Formulário de Registro -->
+        <div class="card">
+            <form id="workout-form">
+                <div class="form-group">
+                    <label for="exercise">Exercício</label>
+                    <input type="text" id="exercise" placeholder="Ex: Supino Reto, Agachamento" required>
+                </div>
+                <div class="form-group">
+                    <label for="weight">Carga (kg)</label>
+                    <input type="number" id="weight" placeholder="Ex: 60" required>
+                </div>
+                <div class="form-group">
+                    <label for="reps">Repetições</label>
+                    <input type="number" id="reps" placeholder="Ex: 10" required>
+                </div>
+                <button type="submit">Registrar Série</button>
+            </form>
+        </div>
+
+        <!-- Lista de Treinos Registrados -->
+        <h2>Histórico de Hoje</h2>
+        <div id="workout-list"></div>
+    </div>
+
+    <script>
+        document.getElementById('workout-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const exercise = document.getElementById('exercise').value;
+            const weight = document.getElementById('weight').value;
+            const reps = document.getElementById('reps').value;
+            const date = new Date().toLocaleDateString('pt-BR');
+
+            const workout = {
+                id: Date.now(),
+                exercise,
+                weight,
+                reps,
+                date
+            };
+
+            salvarTreino(workout);
+            document.getElementById('workout-form').reset();
+            document.getElementById('exercise').focus();
+        });
+
+        function salvarTreino(workout) {
+            let workouts = JSON.parse(localStorage.getItem('meusTreinos')) || [];
+            workouts.push(workout);
+            localStorage.setItem('meusTreinos', JSON.stringify(workouts));
+            renderizarTreinos();
+        }
+
+        function renderizarTreinos() {
+            const list = document.getElementById('workout-list');
+            list.innerHTML = '';
+            
+            const workouts = JSON.parse(localStorage.getItem('meusTreinos')) || [];
+
+            // Mostrar do mais recente para o mais antigo
+            workouts.reverse().forEach(workout => {
+                const item = document.createElement('div');
+                item.className = 'workout-item';
+                item.innerHTML = `
+                    <div class="workout-info">
+                        <strong>${workout.exercise}</strong>
+                        <p>${workout.weight} kg × ${workout.reps} reps</p>
+                        <small style="color: #64748b;">${workout.date}</small>
+                    </div>
+                    <button class="delete-btn" onclick="deletarTreino(${workout.id})">X</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function deletarTreino(id) {
+            let workouts = JSON.parse(localStorage.getItem('meusTreinos')) || [];
+            workouts = workouts.filter(w => w.id !== id);
+            localStorage.setItem('meusTreinos', JSON.stringify(workouts));
+            renderizarTreinos();
+        }
+
+        // Executa ao carregar a página para exibir treinos antigos
+        renderizarTreinos();
+    </script>
+</body>
+</html>
